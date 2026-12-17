@@ -64,6 +64,47 @@ val x = PosInt(42)   // compiles, validated at compile time
 val y = PosInt(-1)   // compilation error
 ```
 
+## Migrating from Scala 2
+
+### `Witness` literals become literal types
+
+On Scala 2, predicates with a value parameter were often written with shapeless's `Witness` (or refined's `W` alias):
+
+```scala
+type CatId = String Refined MatchesRegex[Witness.`"^(cat)[a-z]{3}$"`.T]
+```
+
+`Witness.\`...\`.T` is expanded by a Scala 2 macro, so it does not compile on Scala 3. Write the value as a literal type
+instead:
+
+```scala
+type CatId = String Refined MatchesRegex["^(cat)[a-z]{3}$"]
+```
+
+Literal types compile on Scala 2.13 too, so this change can be made before the build is cross-compiled to Scala 3.
+
+### Regex patterns stored in vals
+
+A predicate can refer to a val by its singleton type:
+
+```scala
+object Patterns {
+  final val cat = "^(cat)[a-z]{3}$"
+}
+type CatId = String Refined MatchesRegex[Patterns.cat.type]
+
+val x: CatId = "catfox" // validated at compile time
+```
+
+Compile-time validation reads the regex from the type, so the val has to be a constant: `final val`, without a type
+ascription, with a literal on the right-hand side. On Scala 3 the macro replaces `Patterns.cat.type` with the
+constant type of `cat` before it summons `Validate`.
+
+For a plain `val` (or a `final val` with a `: String` ascription) the type is `String`, and the regex is known only
+after `Patterns` is initialized. The compile-time conversion then fails with `Cannot evaluate Validate[...]` when
+`Patterns` is compiled together with the code being validated, on both Scala 2 and Scala 3. `refineV` still validates
+such values at runtime.
+
 ## How it works
 
 1. Uses Hearth's `semiEval` to extract the value from the expression AST at compile time
