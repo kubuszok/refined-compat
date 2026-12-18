@@ -97,8 +97,8 @@ val x: CatId = "catfox" // validated at compile time
 ```
 
 Compile-time validation reads the regex from the type, so the val has to be a constant: `final val`, without a type
-ascription, with a literal on the right-hand side. On Scala 3 the macro replaces `Patterns.cat.type` with the
-constant type of `cat` before it summons `Validate`.
+ascription, with a literal on the right-hand side. Its singleton type then carries the constant, so the regex is
+known without initializing `Patterns`.
 
 For a plain `val` (or a `final val` with a `: String` ascription) the type is `String`, and the regex is known only
 after `Patterns` is initialized. The compile-time conversion then fails with `Cannot evaluate Validate[...]` when
