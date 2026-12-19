@@ -19,7 +19,7 @@ val platforms = List(VirtualAxis.jvm, VirtualAxis.js, VirtualAxis.native)
 
 val hearthVersion = "0.4.6-44-g4b819b7c-SNAPSHOT"
 val refinedVersion = "0.11.4"
-val munitVersion = "1.3.6"
+val munitVersion = "1.3.7"
 
 // Common settings:
 
